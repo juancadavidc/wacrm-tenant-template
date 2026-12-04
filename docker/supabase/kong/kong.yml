@@ -48,7 +48,12 @@ services:
           hide_credentials: true
 
   - name: realtime-v1
-    url: http://supabase-realtime:4000/socket/
+    # Realtime saca el tenant de la primera etiqueta del Host, y Kong le manda el host
+    # de esta URL (no conserva el del navegador). El único tenant de la instalación
+    # propia es `realtime-dev` (SEED_SELF_HOST); con `supabase-realtime` respondía 403
+    # TenantNotFound y el inbox no recibía nada en vivo. El nombre es un alias de red
+    # del servicio en docker-compose.yml.
+    url: http://realtime-dev.supabase-realtime:4000/socket/
     routes:
       - name: realtime-v1-all
         strip_path: true

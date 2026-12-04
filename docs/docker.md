@@ -81,6 +81,24 @@ brings the stack up, applies the migrations and then `config/policies.yaml`
 The `/migrations` bind-mount is already declared in `docker-compose.yml`.
 CFG.1 can automate this step when it defines the per-tenant startup sequence.
 
+## Realtime detrás de Kong
+
+Realtime atiende varios tenants y saca el suyo de la primera etiqueta del `Host`. Kong no
+conserva el host del navegador: manda el de la URL de la ruta `realtime-v1`. Por eso esa URL es
+`http://realtime-dev.supabase-realtime:4000/socket/` (un alias de red del servicio
+`supabase-realtime`) y no `http://supabase-realtime:4000/...`: con el nombre del servicio,
+Realtime busca el tenant `supabase-realtime`, responde 403 `TenantNotFound` y el inbox deja de
+actualizarse en vivo. El healthcheck no lo detecta porque no pasa por Kong;
+`scripts/compose/realtime-tenant.test.ts` sí.
+
+Para comprobarlo en una instalación arriba (`101` = bien, `403` = tenant mal resuelto):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+  -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' \
+  "http://127.0.0.1:${KONG_HTTP_PORT:-8000}/realtime/v1/websocket?apikey=$ANON_KEY&vsn=1.0.0" --max-time 3
+```
+
 ## What does not publish and why
 
 - **Postgres ports (5432, 6543):** never exposed on the host (R1). Access the
