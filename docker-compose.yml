@@ -159,6 +159,12 @@ services:
   supabase-realtime:
     image: supabase/realtime:v2.34.47
     restart: unless-stopped
+    # Kong llega por este nombre para que Realtime lea el tenant `realtime-dev` del Host
+    # (ver la ruta realtime-v1 de kong.yml). Sin él, todo websocket es 403 TenantNotFound.
+    networks:
+      default:
+        aliases:
+          - realtime-dev.supabase-realtime
     environment:
       PORT: '4000'
       DB_HOST: supabase-db
