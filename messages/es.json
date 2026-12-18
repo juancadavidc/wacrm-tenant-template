@@ -3005,5 +3005,20 @@
     "sinAccesoTitulo": "Sin acceso",
     "sinAccesoTexto": "Esta vista es solo para el superadmin de la instalación.",
     "cuentaEmpresa": "No hay una cuenta de empresa configurada ({n} encontradas). Revisa EMPRESA_ACCOUNT_ID en docs/superadmin.md."
+  },
+  "Instagram": {
+    "titulo": "Instagram",
+    "descripcion": "Conecta tu cuenta de Instagram Business para recibir y responder sus DMs en la bandeja.",
+    "conectadaComo": "Conectada como",
+    "pagina": "Página de Facebook",
+    "desconectar": "Desconectar",
+    "conectar": "Conectar",
+    "pageId": "Page ID de Facebook",
+    "token": "Token de usuario del sistema",
+    "tokenAyuda": "Necesita instagram_basic, instagram_manage_messages y pages_manage_metadata, con acceso a la página. Se guarda cifrado.",
+    "verifyToken": "Verify token",
+    "desconectadaAviso": "@{usuario} está desconectada: sus conversaciones quedan en solo lectura hasta que la vuelvas a conectar.",
+    "confirmarDesconectar": "¿Desconectar Instagram? Las conversaciones se conservan pero quedan en solo lectura.",
+    "errorCarga": "No se pudo cargar la conexión de Instagram"
   }
 }

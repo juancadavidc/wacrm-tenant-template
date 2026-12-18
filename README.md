@@ -168,6 +168,8 @@ Key pages:
   instead of `localhost:3000`, and how `/auth/callback` handles them
 - [Repo hijo por empresa](./docs/repo-hijo.md) — cómo crear el repo de una
   empresa desde esta plantilla y qué archivos y variables son suyos
+- [Canal Instagram](./docs/instagram.md) — conectar la cuenta de Instagram
+  Business de una empresa (app de Meta, token de sistema, permisos, App Review)
 
 ## Stack
 

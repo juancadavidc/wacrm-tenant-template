@@ -3005,5 +3005,20 @@
     "sinAccesoTitulo": "Sem acesso",
     "sinAccesoTexto": "Esta tela é apenas para o superadmin da instalação.",
     "cuentaEmpresa": "Não há conta de empresa configurada ({n} encontradas). Verifique EMPRESA_ACCOUNT_ID em docs/superadmin.md."
+  },
+  "Instagram": {
+    "titulo": "Instagram",
+    "descripcion": "Connect your Instagram Business account to receive and answer its DMs in the inbox.",
+    "conectadaComo": "Connected as",
+    "pagina": "Facebook Page",
+    "desconectar": "Disconnect",
+    "conectar": "Connect",
+    "pageId": "Facebook Page ID",
+    "token": "System user token",
+    "tokenAyuda": "Needs instagram_basic, instagram_manage_messages and pages_manage_metadata, with access to the Page. Stored encrypted.",
+    "verifyToken": "Verify token",
+    "desconectadaAviso": "@{usuario} is disconnected: its conversations stay read-only until you reconnect it.",
+    "confirmarDesconectar": "Disconnect Instagram? Conversations are kept but become read-only.",
+    "errorCarga": "Could not load the Instagram connection"
   }
 }
