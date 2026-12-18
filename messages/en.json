@@ -2973,6 +2973,15 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "instagramConfig": {
+      "datosRequeridos": "Page ID, system user token and verify token are required",
+      "sinCuentaInstagram": "This Page has no linked Instagram Business account",
+      "cuentaEnUso": "This Instagram account is already connected to another account",
+      "permisoFaltante": "The token is missing the {permiso} permission",
+      "tokenInvalido": "The token is invalid or expired",
+      "errorMeta": "Meta rejected the connection: {mensaje}",
+      "guardarFallo": "Could not save the Instagram connection"
     }
   },
   "SinAccesoSeccion": {

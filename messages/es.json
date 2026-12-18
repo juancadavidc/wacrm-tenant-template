@@ -2973,6 +2973,15 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "instagramConfig": {
+      "datosRequeridos": "Faltan el Page ID, el token de usuario del sistema o el verify token",
+      "sinCuentaInstagram": "Esta página no tiene una cuenta de Instagram Business vinculada",
+      "cuentaEnUso": "Esta cuenta de Instagram ya está conectada a otra cuenta",
+      "permisoFaltante": "Al token le falta el permiso {permiso}",
+      "tokenInvalido": "El token es inválido o venció",
+      "errorMeta": "Meta rechazó la conexión: {mensaje}",
+      "guardarFallo": "No se pudo guardar la conexión de Instagram"
     }
   },
   "SinAccesoSeccion": {

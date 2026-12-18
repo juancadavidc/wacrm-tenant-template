@@ -25,6 +25,9 @@ describe('clasificarRuta', () => {
     ['/api/superadmin/secciones', { tipo: 'libre' }],
     ['/api/superadminx', { tipo: 'sin-seccion' }],
     ['/api/whatsapp/webhook', { tipo: 'libre' }],
+    ['/api/instagram/webhook', { tipo: 'libre' }],
+    ['/api/instagram/config', { tipo: 'seccion', seccion: 'instagram', esApi: true }],
+    ['/instagram', { tipo: 'seccion', seccion: 'instagram', esApi: false }],
     ['/api/backup/cron', { tipo: 'libre' }],
     ['/api/account/nueva-cosa', { tipo: 'sin-seccion' }],
     ['/api/accountx', { tipo: 'sin-seccion' }],
@@ -94,6 +97,19 @@ describe('decidirAcceso contra el stub de CT.1', () => {
     const s = stubFuenteSecciones([]);
     for (const p of ['/api/ai/config', '/api/account/members'])
       expect(await decidirAcceso(p, CUENTA_STUB, s)).toEqual({ tipo: 'pasa' });
+  });
+
+  it('con Instagram apagada, /instagram y /api/instagram/config quedan apagadas y el webhook pasa', async () => {
+    const s = f();
+    s.apagar('instagram');
+    for (const p of ['/api/instagram/config', '/instagram'])
+      expect(await decidirAcceso(p, CUENTA_STUB, s)).toEqual({
+        tipo: 'apagada',
+        seccion: 'instagram',
+      });
+    expect(await decidirAcceso('/api/instagram/webhook', null, s)).toEqual({
+      tipo: 'pasa',
+    });
   });
 
   it('prender de nuevo reabre con la misma fuente (R3)', async () => {
