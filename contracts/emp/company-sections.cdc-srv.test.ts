@@ -1,6 +1,7 @@
 // CDC de SRV.1 contra el stub de I1 (PRD wacrm-permisos-granulares)
 import { describe, expect, it } from 'vitest';
 import {
+  IDS_SECCION,
   seccionDeApi,
   seccionDeRuta,
   type FuenteSecciones,
@@ -47,7 +48,7 @@ describe('CDC SRV.1 contra el stub de I1', () => {
       .filter((s) => c.secciones.includes(s.id))
       .map((s) => s.id);
     expect(menu).not.toContain('agents');
-    expect(menu).toHaveLength(9);
+    expect(menu).toHaveLength(IDS_SECCION.length - 1);
   });
   it('una ruta /api sin sección se distingue de una apagada (R18)', async () => {
     const f = stubFuenteSecciones([]);

@@ -15,16 +15,24 @@ import {
 } from './company-sections';
 
 const DIR = path.join(process.cwd(), 'supabase/migrations');
-const SQL = fs.readFileSync(
-  path.join(DIR, 'permisos_001_secciones.sql'),
-  'utf8'
-);
+const leer = (archivo: string) =>
+  fs.readFileSync(path.join(DIR, archivo), 'utf8');
+const SQL = leer('permisos_001_secciones.sql');
+/** Migraciones de permisos en orden: la siembra del catálogo puede crecer en varias. */
+const SQL_PERMISOS = fs
+  .readdirSync(DIR)
+  .filter((f) => /^permisos_\d{3}_.*\.sql$/.test(f))
+  .sort()
+  .map(leer)
+  .join('\n');
 const UUID = '11111111-1111-4111-8111-111111111111';
 
 /** Filas `('<id>', <orden>, <bool>)` de la siembra (formato fijo, una por línea). */
 function siembra(): { id: string; orden: number; defecto: boolean }[] {
   return [
-    ...SQL.matchAll(/^\s*\('([a-z-]+)', (\d+), (true|false)\)[,;]?$/gm),
+    ...SQL_PERMISOS.matchAll(
+      /^\s*\('([a-z-]+)', (\d+), (true|false)\)[,;]?$/gm
+    ),
   ].map((m) => ({
     id: m[1]!,
     orden: Number(m[2]),
@@ -44,12 +52,26 @@ describe('verificación del publicador de I1 · secciones (EMP.1)', () => {
     expect(SeccionesContratadasSchema.safeParse(r).success).toBe(true);
   });
 
-  it('tras la migración en una base con datos, la empresa tiene las 10 secciones prendidas (R20)', () => {
-    // Comportamiento real: IT "tras la migración en una base con datos…".
+  it('la siembra cubre el catálogo en orden y solo instagram nace apagada', () => {
     const filas = siembra();
     expect(filas.map((f) => f.id)).toEqual([...IDS_SECCION]);
-    expect(filas.every((f) => f.defecto)).toBe(true);
     expect(filas.map((f) => f.orden)).toEqual(IDS_SECCION.map((_, i) => i + 1));
+    expect(filas.filter((f) => !f.defecto).map((f) => f.id)).toEqual([
+      'instagram',
+    ]);
+  });
+
+  it('permisos_004 no inserta en permisos_secciones_cuenta: instagram queda apagada para las empresas existentes (R5)', () => {
+    expect(leer('permisos_004_seccion_instagram.sql')).not.toMatch(
+      /permisos_secciones_cuenta/i
+    );
+  });
+
+  it('tras la migración en una base con datos, la empresa tiene las 10 secciones de la v1 prendidas (R20)', () => {
+    // Comportamiento real: IT "tras la migración en una base con datos…".
+    const filas = siembra().filter((f) => f.id !== 'instagram');
+    expect(filas).toHaveLength(10);
+    expect(filas.every((f) => f.defecto)).toBe(true);
     expect(SQL).toMatch(
       /insert into permisos_secciones_cuenta[\s\S]*from accounts a[\s\S]*where s\.prendida_por_defecto[\s\S]*on conflict do nothing/
     );

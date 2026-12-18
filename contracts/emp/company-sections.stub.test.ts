@@ -30,7 +30,7 @@ describe('stub de I1', () => {
     const r = await f.contratadas(CUENTA_STUB);
     expect(() => SeccionesContratadasSchema.parse(r)).not.toThrow();
     r.secciones.length = 0;
-    expect((await f.contratadas(CUENTA_STUB)).secciones).toHaveLength(10);
+    expect((await f.contratadas(CUENTA_STUB)).secciones).toHaveLength(IDS_SECCION.length);
   });
   it('stubSeccionesContratadas rechaza ids fuera del catálogo', () => {
     expect(() => stubSeccionesContratadas(['crm' as SeccionId])).toThrow();

@@ -70,8 +70,20 @@ describe('menú según el perfil', () => {
   it('Marketing: todo lo contratado menos Configuración', async () => {
     usuario = IDS_STUB.marketing;
     const h = await hrefs();
-    expect(h).toEqual(NAV_ITEMS.map((i) => i.href));
+    // Instagram es un extra apagado por defecto: no está en el perfil de fábrica.
+    expect(h).toEqual(
+      NAV_ITEMS.map((i) => i.href).filter((x) => x !== '/instagram')
+    );
     expect(h).not.toContain('/settings');
+  });
+
+  it('el ítem Instagram solo aparece si la sección instagram está en el permiso', () => {
+    expect(filtrarMenu(todo, ['inbox', 'instagram']).map((i) => i.href)).toEqual(
+      ['/inbox', '/instagram']
+    );
+    expect(filtrarMenu(todo, ['inbox']).map((i) => i.href)).not.toContain(
+      '/instagram'
+    );
   });
 
   it('Marketing con Agentes de IA apagada tampoco la ve', async () => {

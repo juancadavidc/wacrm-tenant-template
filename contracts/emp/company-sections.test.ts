@@ -3,6 +3,7 @@ import {
   CATALOGO_V1,
   CatalogoSchema,
   SeccionesContratadasSchema,
+  VERSION_CONTRATO,
   recortarPorContratadas,
   seccionDeApi,
   seccionDeRuta,
@@ -15,7 +16,11 @@ const base = () => structuredClone(CATALOGO_V1) as Seccion[];
 const ok = (b: unknown) => CatalogoSchema.safeParse(b).success;
 
 describe('catálogo v1', () => {
-  it('tiene las 10 secciones de 03-alcance con su ruta', () => {
+  it('la versión del contrato es v2 (sección instagram)', () => {
+    expect(VERSION_CONTRATO).toBe('permisos.I1.v2');
+  });
+
+  it('tiene las 10 secciones de 03-alcance más instagram, con su ruta', () => {
     expect(CATALOGO_V1.map((s) => [s.id, s.ruta])).toEqual([
       ['dashboard', '/dashboard'],
       ['inbox', '/inbox'],
@@ -27,6 +32,7 @@ describe('catálogo v1', () => {
       ['flows', '/flows'],
       ['agents', '/agents'],
       ['settings', '/settings'],
+      ['instagram', '/instagram'],
     ]);
     expect(CATALOGO_V1.find((s) => s.id === 'agents')?.nombre).toBe(
       'Agentes de IA'
@@ -127,6 +133,9 @@ describe('seccionDeRuta y seccionDeApi', () => {
     ['/api/ai/config/x', 'agents'],
     ['/api/v1/me', null],
     ['/api/whatsapp/webhook', null],
+    ['/api/instagram/config', 'instagram'],
+    ['/api/instagram/config/', 'instagram'],
+    ['/api/instagram/webhook', null],
     ['/api/flows/cron', 'flows'],
   ])('api %s → %s', (p, id) => expect(seccionDeApi(CATALOGO_V1, p)).toBe(id));
 });
