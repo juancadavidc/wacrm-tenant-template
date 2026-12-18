@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 
-export const VERSION_CONTRATO = 'permisos.I1.v1';
+export const VERSION_CONTRATO = 'permisos.I1.v2';
 
 /** Ids estables de sección, en el orden del catálogo de 03-alcance. */
 export const IDS_SECCION = [
@@ -20,6 +20,8 @@ export const IDS_SECCION = [
   'flows',
   'agents',
   'settings',
+  // v2: canal Instagram, sección contratada apagada por defecto.
+  'instagram',
 ] as const;
 
 export const SeccionIdSchema = z.enum(IDS_SECCION);
@@ -164,6 +166,13 @@ export const CATALOGO_V1: Catalogo = Object.freeze(
         '/api/account/api-keys',
         '/api/v1/webhooks',
       ],
+    },
+    {
+      id: 'instagram',
+      nombre: 'Instagram',
+      ruta: '/instagram',
+      // `/api/instagram/webhook` no va aquí: Meta lo llama sin sesión.
+      prefijosApi: ['/api/instagram/config'],
     },
   ])
 ) as Catalogo;

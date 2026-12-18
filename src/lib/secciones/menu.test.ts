@@ -35,8 +35,9 @@ describe('menú por secciones contratadas', () => {
     const sin = IDS_SECCION.filter((id) => id !== 'agents');
     const hrefs = filtrarMenu(todo, sin).map((i) => i.href);
     expect(hrefs).not.toContain('/agents');
-    expect(hrefs).toHaveLength(9);
-    expect(filtrarMenu(todo, IDS_SECCION)).toHaveLength(10);
+    // Una entrada de menú por sección del catálogo.
+    expect(hrefs).toHaveLength(IDS_SECCION.length - 1);
+    expect(filtrarMenu(todo, IDS_SECCION)).toHaveLength(IDS_SECCION.length);
   });
 
   it.each(['owner', 'admin', 'agent', 'viewer'])(

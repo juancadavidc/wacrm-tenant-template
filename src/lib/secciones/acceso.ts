@@ -58,6 +58,8 @@ export const RUTAS_API_LIBRES: readonly RutaApiLibre[] = [
   { ruta: '/api/superadmin', exacta: false, motivo: 'superadmin' },
   // sistema: se autentican con firma o secreto
   { ruta: '/api/whatsapp/webhook', exacta: false, motivo: 'sistema' },
+  // Meta llama sin sesión; la ruta comprueba por su cuenta la sección instagram.
+  { ruta: '/api/instagram/webhook', exacta: false, motivo: 'sistema' },
   { ruta: '/api/backup/cron', exacta: false, motivo: 'sistema' },
 ];
 

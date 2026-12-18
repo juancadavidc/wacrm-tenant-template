@@ -27,6 +27,7 @@ import {
   Workflow,
   X,
   Zap,
+  Camera,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
 
@@ -101,6 +102,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/automations", labelKey: "automations", icon: Zap },
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
+  { href: "/instagram", labelKey: "instagram", icon: Camera },
 ];
 
 export const BOTTOM_NAV_ITEMS = [

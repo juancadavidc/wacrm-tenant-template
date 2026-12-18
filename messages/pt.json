@@ -28,6 +28,7 @@
     "contacts": "Contatos",
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
+    "instagram": "Instagram",
     "automations": "Automações",
     "flows": "Fluxos",
     "aiAgents": "Agentes de IA",
@@ -53,6 +54,7 @@
     "contacts": "Contatos",
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
+    "instagram": "Instagram",
     "automations": "Automações",
     "settings": "Configurações",
     "openMenu": "Abrir menu",
@@ -3020,6 +3022,15 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    },
+    "instagramConfig": {
+      "datosRequeridos": "Page ID, system user token and verify token are required",
+      "sinCuentaInstagram": "This Page has no linked Instagram Business account",
+      "cuentaEnUso": "This Instagram account is already connected to another account",
+      "permisoFaltante": "The token is missing the {permiso} permission",
+      "tokenInvalido": "The token is invalid or expired",
+      "errorMeta": "Meta rejected the connection: {mensaje}",
+      "guardarFallo": "Could not save the Instagram connection"
     }
   },
   "SinAccesoSeccion": {
@@ -3043,5 +3054,20 @@
     "sinAccesoTitulo": "Sem acesso",
     "sinAccesoTexto": "Esta tela é apenas para o superadmin da instalação.",
     "cuentaEmpresa": "Não há conta de empresa configurada ({n} encontradas). Verifique EMPRESA_ACCOUNT_ID em docs/superadmin.md."
+  },
+  "Instagram": {
+    "titulo": "Instagram",
+    "descripcion": "Connect your Instagram Business account to receive and answer its DMs in the inbox.",
+    "conectadaComo": "Connected as",
+    "pagina": "Facebook Page",
+    "desconectar": "Disconnect",
+    "conectar": "Connect",
+    "pageId": "Facebook Page ID",
+    "token": "System user token",
+    "tokenAyuda": "Needs instagram_basic, instagram_manage_messages and pages_manage_metadata, with access to the Page. Stored encrypted.",
+    "verifyToken": "Verify token",
+    "desconectadaAviso": "@{usuario} is disconnected: its conversations stay read-only until you reconnect it.",
+    "confirmarDesconectar": "Disconnect Instagram? Conversations are kept but become read-only.",
+    "errorCarga": "Could not load the Instagram connection"
   }
 }

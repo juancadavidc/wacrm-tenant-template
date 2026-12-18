@@ -28,6 +28,7 @@
     "contacts": "Contactos",
     "pipelines": "Pipelines",
     "broadcasts": "Difusiones",
+    "instagram": "Instagram",
     "automations": "Automatizaciones",
     "flows": "Flujos",
     "aiAgents": "Agentes de IA",
@@ -53,6 +54,7 @@
     "contacts": "Contactos",
     "pipelines": "Pipelines",
     "broadcasts": "Difusiones",
+    "instagram": "Instagram",
     "automations": "Automatizaciones",
     "settings": "Configuración",
     "openMenu": "Abrir menú",
@@ -3020,6 +3022,15 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "instagramConfig": {
+      "datosRequeridos": "Faltan el Page ID, el token de usuario del sistema o el verify token",
+      "sinCuentaInstagram": "Esta página no tiene una cuenta de Instagram Business vinculada",
+      "cuentaEnUso": "Esta cuenta de Instagram ya está conectada a otra cuenta",
+      "permisoFaltante": "Al token le falta el permiso {permiso}",
+      "tokenInvalido": "El token es inválido o venció",
+      "errorMeta": "Meta rechazó la conexión: {mensaje}",
+      "guardarFallo": "No se pudo guardar la conexión de Instagram"
     }
   },
   "SinAccesoSeccion": {
@@ -3043,5 +3054,20 @@
     "sinAccesoTitulo": "Sin acceso",
     "sinAccesoTexto": "Esta vista es solo para el superadmin de la instalación.",
     "cuentaEmpresa": "No hay una cuenta de empresa configurada ({n} encontradas). Revisa EMPRESA_ACCOUNT_ID en docs/superadmin.md."
+  },
+  "Instagram": {
+    "titulo": "Instagram",
+    "descripcion": "Conecta tu cuenta de Instagram Business para recibir y responder sus DMs en la bandeja.",
+    "conectadaComo": "Conectada como",
+    "pagina": "Página de Facebook",
+    "desconectar": "Desconectar",
+    "conectar": "Conectar",
+    "pageId": "Page ID de Facebook",
+    "token": "Token de usuario del sistema",
+    "tokenAyuda": "Necesita instagram_basic, instagram_manage_messages y pages_manage_metadata, con acceso a la página. Se guarda cifrado.",
+    "verifyToken": "Verify token",
+    "desconectadaAviso": "@{usuario} está desconectada: sus conversaciones quedan en solo lectura hasta que la vuelvas a conectar.",
+    "confirmarDesconectar": "¿Desconectar Instagram? Las conversaciones se conservan pero quedan en solo lectura.",
+    "errorCarga": "No se pudo cargar la conexión de Instagram"
   }
 }

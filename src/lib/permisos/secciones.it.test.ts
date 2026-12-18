@@ -26,6 +26,9 @@ const SERVICIOS = SERVICE_NAMES.filter(
   (s) => s.startsWith('supabase-') && s !== 'supabase-studio'
 );
 
+// Instagram (I1 v2) nace apagada: las empresas tienen prendidas las 10 de la v1.
+const V1 = IDS_SECCION.filter((id) => id !== 'instagram');
+
 const OWNER_A = '00000000-0000-4000-8000-0000000000a1';
 const OWNER_B = '00000000-0000-4000-8000-0000000000b1';
 const OWNER_C = '00000000-0000-4000-8000-0000000000c1';
@@ -125,8 +128,9 @@ describe.skipIf(process.env['COMPOSE_IT'] !== '1')(
     }, 300_000);
 
     it('tras la migración en una base con datos, la empresa tiene las 10 secciones prendidas', async () => {
-      expect(await prendidas(cuentaA)).toEqual([...IDS_SECCION]);
-      expect(await prendidas(cuentaB)).toEqual([...IDS_SECCION]);
+      expect(await prendidas(cuentaA)).toEqual([...V1]);
+      expect(await prendidas(cuentaB)).toEqual([...V1]);
+      expect(await prendidas(cuentaA)).not.toContain('instagram');
       expect(
         sql(
           "select array_to_string(array_agg(id order by orden), ',') from permisos_secciones"
@@ -136,21 +140,21 @@ describe.skipIf(process.env['COMPOSE_IT'] !== '1')(
     }, 60_000);
 
     it('una sección agregada al catálogo después de la migración queda apagada', async () => {
-      sql(`insert into permisos_secciones (id, orden) values ('reportes', 11)`);
+      sql(`insert into permisos_secciones (id, orden) values ('reportes', 99)`);
       try {
         expect(
           sql(
             `select count(*) from permisos_secciones_cuenta where seccion_id='reportes' and prendida`
           )
         ).toBe('0');
-        expect(await prendidas(cuentaA)).toEqual([...IDS_SECCION]);
+        expect(await prendidas(cuentaA)).toEqual([...V1]);
         sql(
           `insert into auth.users (id, email) values ('${OWNER_C}','c@permisos.test')`
         );
         const cuentaC = sql(
           `select account_id from profiles where user_id='${OWNER_C}'`
         );
-        expect(await prendidas(cuentaC)).toEqual([...IDS_SECCION]);
+        expect(await prendidas(cuentaC)).toEqual([...V1]);
         expect(
           sql(
             `select count(*) from permisos_secciones_cuenta where account_id='${cuentaC}' and seccion_id='reportes'`
@@ -170,7 +174,7 @@ describe.skipIf(process.env['COMPOSE_IT'] !== '1')(
       expect(await prendidas(cuentaA)).not.toContain('agents');
       expect(await prendidas(cuentaB)).toContain('agents');
       cambiar(true);
-      expect(await prendidas(cuentaA)).toEqual([...IDS_SECCION]);
+      expect(await prendidas(cuentaA)).toEqual([...V1]);
     }, 60_000);
 
     it('re-aplicar la migración no vuelve a prender lo que se apagó', async () => {

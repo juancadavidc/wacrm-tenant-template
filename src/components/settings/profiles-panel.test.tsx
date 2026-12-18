@@ -53,9 +53,10 @@ describe('FormPerfil', () => {
       />
     );
 
-  it('ofrece las 10 secciones del catálogo (R16)', () => {
+  it('ofrece las 11 secciones del catálogo, Instagram incluida (R16)', () => {
     const html = montar(null);
-    expect(html.match(/role="checkbox"/g)).toHaveLength(10);
+    expect(html.match(/role="checkbox"/g)).toHaveLength(11);
+    expect(html).toContain('Instagram');
     expect(html).toContain('Agentes de IA');
     expect(html).toContain('Configuración');
   });
