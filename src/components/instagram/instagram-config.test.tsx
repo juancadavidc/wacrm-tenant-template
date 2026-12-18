@@ -25,6 +25,7 @@ const DESCONECTADA: EstadoInstagram = {
   activo: false,
   igUsername: null,
   pageId: null,
+  puedeEditar: true,
 };
 
 describe('InstagramConfigVista', () => {
@@ -43,6 +44,7 @@ describe('InstagramConfigVista', () => {
       activo: true,
       igUsername: 'baru',
       pageId: '123',
+      puedeEditar: true,
     });
     expect(html).toContain('@baru');
     expect(html).toContain('123');
@@ -64,6 +66,33 @@ describe('InstagramConfigVista', () => {
     expect(html).toContain(
       'Esta página no tiene una cuenta de Instagram Business vinculada'
     );
+  });
+
+  it('sin permiso de edición: no muestra formulario ni Desconectar, y explica por qué', () => {
+    const desconectada = render({ ...DESCONECTADA, puedeEditar: false });
+    expect(desconectada).not.toContain('name="page_id"');
+    expect(desconectada).toContain('Solo un administrador');
+    const conectada = render({
+      conectada: true,
+      activo: true,
+      igUsername: 'baru',
+      pageId: '123',
+      puedeEditar: false,
+    });
+    expect(conectada).toContain('@baru');
+    expect(conectada).not.toContain('Desconectar');
+  });
+
+  it('conectada sin nombre de usuario no muestra una arroba suelta', () => {
+    const html = render({
+      conectada: true,
+      activo: true,
+      igUsername: null,
+      pageId: '123',
+      puedeEditar: true,
+    });
+    expect(html).not.toMatch(/@<\/strong>|>@</);
+    expect(html).toContain('sin nombre de usuario');
   });
 
   it('mientras carga el estado no muestra el formulario', () => {

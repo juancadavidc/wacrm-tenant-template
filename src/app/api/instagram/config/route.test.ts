@@ -4,6 +4,7 @@ import { MetaApiError } from '@/lib/whatsapp/meta-api';
 // ---- base falsa: una tabla instagram_config en memoria ------------------
 type Fila = Record<string, unknown>;
 let filas: Fila[] = [];
+let errorInsert: { code: string; message: string } | null = null;
 const inserts: Fila[] = [];
 const updates: { valores: Fila; donde: Record<string, unknown> }[] = [];
 
@@ -22,6 +23,7 @@ function tabla(nombre: string) {
     },
     maybeSingle: async () => ({ data: coinciden()[0] ?? null, error: null }),
     insert: async (v: Fila) => {
+      if (errorInsert) return { error: errorInsert };
       inserts.push(v);
       filas.push({ ...v });
       return { error: null };
@@ -63,6 +65,7 @@ const meta = {
     | null,
   errorSuscripcion: null as MetaApiError | null,
   errorLectura: null as MetaApiError | null,
+  sinTokenPagina: false,
 };
 vi.mock('@/lib/instagram/meta-api', async (importar) => {
   const real = await importar<typeof import('@/lib/instagram/meta-api')>();
@@ -72,7 +75,15 @@ vi.mock('@/lib/instagram/meta-api', async (importar) => {
       if (meta.errorLectura) throw meta.errorLectura;
       return meta.cuenta;
     }),
-    getPageAccessToken: vi.fn(async () => 'page-tok'),
+    getPageAccessToken: vi.fn(async () => {
+      if (meta.sinTokenPagina) {
+        throw new MetaApiError('The token has no access to this Page', {
+          httpStatus: 200,
+          type: 'sin_token_pagina',
+        });
+      }
+      return 'page-tok';
+    }),
     subscribePageToApp: vi.fn(async () => {
       if (meta.errorSuscripcion) throw meta.errorSuscripcion;
     }),
@@ -98,6 +109,8 @@ beforeEach(() => {
   meta.cuenta = { igBusinessAccountId: 'ig-1', igUsername: 'baru' };
   meta.errorSuscripcion = null;
   meta.errorLectura = null;
+  meta.sinTokenPagina = false;
+  errorInsert = null;
 });
 
 describe('POST /api/instagram/config', () => {
@@ -174,6 +187,32 @@ describe('POST /api/instagram/config', () => {
     expect(inserts).toHaveLength(0);
   });
 
+  it('carrera: la base rechaza por unicidad (23505) → 409, no 500', async () => {
+    errorInsert = { code: '23505', message: 'duplicate key value violates unique constraint "idx_instagram_config_ig_activa"' };
+    const r = await post(CUERPO);
+    expect(r.status).toBe(409);
+    expect((await r.json()).error).toBe(
+      'This Instagram account is already connected to another account'
+    );
+  });
+
+  it('el token no tiene acceso a la página → 422 con mensaje traducido', async () => {
+    meta.sinTokenPagina = true;
+    const r = await post(CUERPO);
+    expect(r.status).toBe(422);
+    expect((await r.json()).error).toBe(
+      'The system user token has no access to this Facebook Page'
+    );
+    expect(inserts).toHaveLength(0);
+  });
+
+  it('una cuenta sin nombre de usuario se guarda con ig_username null, no vacío', async () => {
+    meta.cuenta = { igBusinessAccountId: 'ig-1', igUsername: '' };
+    const r = await post(CUERPO);
+    expect(await r.json()).toEqual({ conectada: true, igUsername: null });
+    expect(inserts[0]!['ig_username']).toBeNull();
+  });
+
   it('reconectar tras desconectar reusa la fila (update, no insert)', async () => {
     await post(CUERPO);
     await DELETE();
@@ -206,6 +245,7 @@ describe('GET /api/instagram/config', () => {
       activo: false,
       igUsername: null,
       pageId: null,
+      puedeEditar: true,
     });
   });
 
@@ -219,6 +259,7 @@ describe('GET /api/instagram/config', () => {
       activo: true,
       igUsername: 'baru',
       pageId: '123',
+      puedeEditar: false,
     });
     expect(texto).not.toMatch(/token/i);
   });
@@ -234,6 +275,7 @@ describe('DELETE /api/instagram/config', () => {
       activo: false,
       access_token: '',
       page_access_token: '',
+      verify_token: null,
     });
     const g = await (await GET()).json();
     expect(g).toMatchObject({ conectada: false, activo: false, igUsername: 'baru' });

@@ -65,11 +65,14 @@ describe('getPageAccessToken', () => {
     expect(llamadas[0]!.url).toContain('/v21.0/p1?fields=access_token');
   });
 
-  it('falla si Meta no devuelve token de página', async () => {
+  it('falla si Meta no devuelve token de página, con type sin_token_pagina y texto en inglés', async () => {
     respuesta.body = { id: 'p1' };
-    await expect(
-      getPageAccessToken({ pageId: 'p1', accessToken: 'tok' })
-    ).rejects.toThrow(MetaApiError);
+    const err = await getPageAccessToken({ pageId: 'p1', accessToken: 'tok' }).catch(
+      (e: unknown) => e
+    );
+    expect(err).toBeInstanceOf(MetaApiError);
+    expect((err as MetaApiError).type).toBe('sin_token_pagina');
+    expect((err as MetaApiError).message).toBe('The token has no access to this Page');
   });
 });
 

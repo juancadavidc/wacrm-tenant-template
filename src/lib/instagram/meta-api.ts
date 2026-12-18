@@ -63,10 +63,11 @@ export async function getPageAccessToken(args: PageArgs): Promise<string> {
   );
   const token = data['access_token'];
   if (typeof token !== 'string' || token === '') {
-    throw new MetaApiError(
-      'Meta no devolvió el token de la página: el token no tiene acceso a esa página',
-      { httpStatus: 200 }
-    );
+    // `type` propio para que la ruta muestre un texto traducido.
+    throw new MetaApiError('The token has no access to this Page', {
+      httpStatus: 200,
+      type: 'sin_token_pagina',
+    });
   }
   return token;
 }

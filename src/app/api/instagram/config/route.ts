@@ -18,6 +18,7 @@ import { MetaApiError } from '@/lib/whatsapp/meta-api'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { hasMinRole } from '@/lib/auth/roles'
 
 /**
  * Conexión de Instagram Business de la cuenta (canal Instagram, PR 1).
@@ -56,6 +57,9 @@ function errorDeAuth(error: unknown) {
  * ser otro permiso (p. ej. instagram_basic), así que se muestra el de Meta.
  */
 function falloDeMeta(err: MetaApiError, alSuscribir: boolean) {
+  if (err.type === 'sin_token_pagina') {
+    return NextResponse.json({ error: t('instagramConfig.sinAccesoPagina') }, { status: 422 })
+  }
   const identificado = explicarPermisoFaltante(err)
   const falta = identificado === 'token' || alSuscribir ? identificado : null
   const mensaje =
@@ -73,7 +77,7 @@ function falloDeMeta(err: MetaApiError, alSuscribir: boolean) {
 
 export async function GET() {
   try {
-    const { supabase, accountId } = await requireRole('viewer')
+    const { supabase, accountId, role } = await requireRole('viewer')
     const { data } = await supabase
       .from('instagram_config')
       .select('page_id, ig_username, activo')
@@ -84,6 +88,7 @@ export async function GET() {
       activo: Boolean(data?.activo),
       igUsername: (data?.ig_username as string | undefined) ?? null,
       pageId: (data?.page_id as string | undefined) ?? null,
+      puedeEditar: hasMinRole(role, 'admin'),
     })
   } catch (error) {
     const auth = errorDeAuth(error)
@@ -142,7 +147,7 @@ export async function POST(request: Request) {
     const fila = {
       page_id,
       ig_business_account_id: cuenta.igBusinessAccountId,
-      ig_username: cuenta.igUsername,
+      ig_username: cuenta.igUsername || null,
       access_token: encrypt(access_token),
       page_access_token: encrypt(pageAccessToken),
       verify_token: encrypt(verify_token),
@@ -159,12 +164,16 @@ export async function POST(request: Request) {
       : await supabase
           .from('instagram_config')
           .insert({ ...fila, account_id: accountId, user_id: userId })
+    if (error?.code === '23505') {
+      // Otra cuenta conectó la misma cuenta de Instagram entre el chequeo y el guardado.
+      return NextResponse.json({ error: t('instagramConfig.cuentaEnUso') }, { status: 409 })
+    }
     if (error) {
       console.error('[instagram/config] guardar:', error)
       return NextResponse.json({ error: t('instagramConfig.guardarFallo') }, { status: 500 })
     }
 
-    return NextResponse.json({ conectada: true, igUsername: cuenta.igUsername })
+    return NextResponse.json({ conectada: true, igUsername: fila.ig_username })
   } catch (error) {
     const auth = errorDeAuth(error)
     if (auth) return auth
@@ -179,7 +188,7 @@ export async function DELETE() {
     const { supabase, accountId } = await requireRole('admin')
     const { error } = await supabase
       .from('instagram_config')
-      .update({ activo: false, access_token: '', page_access_token: '' })
+      .update({ activo: false, access_token: '', page_access_token: '', verify_token: null })
       .eq('account_id', accountId)
     if (error) {
       console.error('[instagram/config] desconectar:', error)

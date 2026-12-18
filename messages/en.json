@@ -3030,7 +3030,8 @@
       "permisoFaltante": "The token is missing the {permiso} permission",
       "tokenInvalido": "The token is invalid or expired",
       "errorMeta": "Meta rejected the connection: {mensaje}",
-      "guardarFallo": "Could not save the Instagram connection"
+      "guardarFallo": "Could not save the Instagram connection",
+      "sinAccesoPagina": "The system user token has no access to this Facebook Page"
     }
   },
   "SinAccesoSeccion": {
@@ -3068,6 +3069,8 @@
     "verifyToken": "Verify token",
     "desconectadaAviso": "@{usuario} is disconnected: its conversations stay read-only until you reconnect it.",
     "confirmarDesconectar": "Disconnect Instagram? Conversations are kept but become read-only.",
-    "errorCarga": "Could not load the Instagram connection"
+    "errorCarga": "Could not load the Instagram connection",
+    "soloAdmin": "Only an administrator can connect or disconnect Instagram.",
+    "sinUsuario": "account without a username"
   }
 }

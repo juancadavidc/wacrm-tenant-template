@@ -3030,7 +3030,8 @@
       "permisoFaltante": "Al token le falta el permiso {permiso}",
       "tokenInvalido": "El token es inválido o venció",
       "errorMeta": "Meta rechazó la conexión: {mensaje}",
-      "guardarFallo": "No se pudo guardar la conexión de Instagram"
+      "guardarFallo": "No se pudo guardar la conexión de Instagram",
+      "sinAccesoPagina": "El token de usuario del sistema no tiene acceso a esta página de Facebook"
     }
   },
   "SinAccesoSeccion": {
@@ -3068,6 +3069,8 @@
     "verifyToken": "Verify token",
     "desconectadaAviso": "@{usuario} está desconectada: sus conversaciones quedan en solo lectura hasta que la vuelvas a conectar.",
     "confirmarDesconectar": "¿Desconectar Instagram? Las conversaciones se conservan pero quedan en solo lectura.",
-    "errorCarga": "No se pudo cargar la conexión de Instagram"
+    "errorCarga": "No se pudo cargar la conexión de Instagram",
+    "soloAdmin": "Solo un administrador puede conectar o desconectar Instagram.",
+    "sinUsuario": "cuenta sin nombre de usuario"
   }
 }
