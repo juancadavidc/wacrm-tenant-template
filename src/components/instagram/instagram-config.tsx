@@ -15,6 +15,8 @@ export interface EstadoInstagram {
   activo: boolean;
   igUsername: string | null;
   pageId: string | null;
+  /** Solo admin/owner conectan y desconectan. */
+  puedeEditar: boolean;
 }
 
 export interface DatosConexion {
@@ -67,15 +69,20 @@ export function InstagramConfigVista({
         ) : estado.conectada ? (
           <div className="space-y-4">
             <p className="text-sm">
-              {t('conectadaComo')} <strong>@{estado.igUsername}</strong>
+              {t('conectadaComo')}{' '}
+              <strong>{estado.igUsername ? `@${estado.igUsername}` : t('sinUsuario')}</strong>
             </p>
             <p className="text-sm text-muted-foreground">
               {t('pagina')}: {estado.pageId}
             </p>
-            <Button variant="destructive" disabled={enviando} onClick={onDesconectar}>
-              {t('desconectar')}
-            </Button>
+            {estado.puedeEditar && (
+              <Button variant="destructive" disabled={enviando} onClick={onDesconectar}>
+                {t('desconectar')}
+              </Button>
+            )}
           </div>
+        ) : !estado.puedeEditar ? (
+          <p className="text-sm text-muted-foreground">{t('soloAdmin')}</p>
         ) : (
           <form className="space-y-4" onSubmit={enviar}>
             {estado.igUsername && (

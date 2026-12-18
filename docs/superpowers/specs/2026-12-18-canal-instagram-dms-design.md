@@ -259,3 +259,13 @@ funcionan con conversaciones de Instagram tal cual. Se agrega una prueba que lo 
 - Cómo partir el webhook de WhatsApp para compartir el tramo "después de guardar".
 - Cómo partir el trabajo en PRs (sugerido: modelo + conexión → entrada → salida → UI → automatizaciones/API).
 - Textos de la UI en los archivos de `messages/` (i18n) existentes.
+
+## Pendientes que hereda el PR 2 (de la revisión del PR 1)
+
+- **Cuentas inactivas:** desconectar o cambiar de cuenta **no** desuscribe la página en Meta, que sigue
+  mandando eventos. El webhook descarta todo evento cuyo `entry[].id` no tenga una fila de
+  `instagram_config` con `activo = true`.
+- **Tokens vacíos:** tras desconectar, `access_token` y `page_access_token` quedan en `''` y
+  `verify_token` en `null`. Todo lector comprueba `activo` antes de `decrypt`.
+- **Verify token cifrado con IV aleatorio:** el `GET` de verificación no puede buscar por igualdad.
+  Recorre las filas activas, descifra cada una y compara (son pocas por instalación).
