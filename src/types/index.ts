@@ -98,6 +98,9 @@ export interface AccountInvitation {
   accepted_by_user_id: string | null;
 }
 
+/** Canal de un contacto o conversación (migración 061). */
+export type Canal = 'whatsapp' | 'instagram';
+
 export interface Contact {
   id: string;
   user_id: string;
@@ -117,6 +120,15 @@ export interface Contact {
   /** WhatsApp username without the leading @. Display only: usernames
    *  are user-changeable, so they must never key a contact. */
   wa_username?: string | null;
+  /** Canal del contacto (migración 061). Ausente = 'whatsapp'. */
+  channel?: Canal;
+  /** IGSID (migración 061): llave de entrada de un contacto de Instagram,
+   *  válida solo para `ig_business_account_id`. */
+  ig_user_id?: string | null;
+  /** Usuario de Instagram sin @. Solo para mostrar, nunca como llave. */
+  ig_username?: string | null;
+  /** Cuenta de Instagram Business por la que llegó el contacto. */
+  ig_business_account_id?: string | null;
   name?: string;
   email?: string;
   company?: string;
@@ -182,6 +194,10 @@ export interface Conversation {
   last_inbound_at?: string | null;
   last_reply_at?: string | null;
   closed_at?: string | null;
+  /** Canal (migración 061); se copia del contacto. Ausente = 'whatsapp'. */
+  channel?: Canal;
+  /** Cuenta de Instagram Business de la conversación (solo Instagram). */
+  ig_business_account_id?: string | null;
   created_at: string;
   updated_at: string;
   contact?: Contact;
@@ -294,6 +310,24 @@ export interface MessageReaction {
   actor_id?: string;
   emoji: string;
   created_at: string;
+}
+
+/** Conexión de Instagram Business de una cuenta (migración 061).
+ *  `access_token` y `page_access_token` van cifrados; `activo = false`
+ *  tras desconectar (la fila se conserva). */
+export interface InstagramConfig {
+  id: string;
+  account_id: string;
+  user_id: string;
+  page_id: string;
+  ig_business_account_id: string;
+  ig_username: string | null;
+  access_token: string;
+  page_access_token: string;
+  verify_token: string | null;
+  activo: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface WhatsAppConfig {
