@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS instagram_config (
   account_id UUID NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   page_id TEXT NOT NULL,
-  ig_business_account_id TEXT NOT NULL UNIQUE,
+  ig_business_account_id TEXT NOT NULL,
   ig_username TEXT,
   access_token TEXT NOT NULL,
   page_access_token TEXT NOT NULL,
@@ -81,6 +81,12 @@ CREATE TABLE IF NOT EXISTS instagram_config (
 
 COMMENT ON TABLE instagram_config IS
   'Conexión de Instagram Business por cuenta (página de Facebook + token de usuario del sistema). Tokens cifrados.';
+
+-- Una cuenta de Instagram solo puede estar ACTIVA en una cuenta de wacrm.
+-- Desconectada (activo = false) queda libre para conectarse en otra.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_instagram_config_ig_activa
+  ON instagram_config (ig_business_account_id)
+  WHERE activo;
 
 ALTER TABLE instagram_config ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS instagram_config_select ON instagram_config;

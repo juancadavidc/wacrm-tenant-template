@@ -35,9 +35,16 @@ describe('061_instagram_channel', () => {
   it('instagram_config con RLS, unique por cuenta y por cuenta de instagram', () => {
     expect(SQL).toMatch(/create table if not exists instagram_config/i);
     expect(SQL).toMatch(/alter table instagram_config enable row level security/i);
-    expect(SQL).toMatch(/ig_business_account_id text not null unique/i);
+    expect(SQL).toMatch(/ig_business_account_id text not null,/i);
     expect(SQL).toMatch(/account_id uuid not null unique references accounts\(id\) on delete cascade/i);
     expect(SQL).toMatch(/activo boolean not null default true/i);
+  });
+
+  it('una cuenta de instagram solo puede estar ACTIVA en una cuenta de wacrm (desconectada queda libre)', () => {
+    expect(SQL).not.toMatch(/ig_business_account_id text not null unique/i);
+    expect(SQL).toMatch(
+      /create unique index if not exists idx_instagram_config_ig_activa[\s\S]*on instagram_config \(ig_business_account_id\)[\s\S]*where activo/i
+    );
   });
 
   it('es aditiva: no hay DROP COLUMN, DROP TABLE ni ALTER ... TYPE', () => {

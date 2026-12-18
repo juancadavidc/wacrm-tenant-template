@@ -90,6 +90,20 @@ describe.skipIf(process.env['COMPOSE_IT'] !== '1')(
       expect(() => ins('ig-b')).not.toThrow();
     });
 
+    it('la misma cuenta de instagram no puede estar activa en dos cuentas, desconectada sí', () => {
+      const otroOwner = '00000000-0000-4000-8000-0000000000f2';
+      sql(`insert into auth.users (id, email) values ('${otroOwner}','ig2@instagram.test')`);
+      const otra = sql(`select account_id from profiles where user_id='${otroOwner}'`);
+      const conectar = (cuentaId: string, owner: string) =>
+        sql(
+          `insert into instagram_config (account_id, user_id, page_id, ig_business_account_id, access_token, page_access_token) values ('${cuentaId}','${owner}','p1','ig-x','a','b')`
+        );
+      conectar(cuenta, OWNER);
+      expect(() => conectar(otra, otroOwner)).toThrow(/idx_instagram_config_ig_activa/);
+      sql(`update instagram_config set activo=false where account_id='${cuenta}'`);
+      expect(() => conectar(otra, otroOwner)).not.toThrow();
+    });
+
     it('channel inválido se rechaza', () => {
       expect(() =>
         sql(

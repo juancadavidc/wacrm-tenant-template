@@ -62,12 +62,16 @@ const meta = {
     | { igBusinessAccountId: string; igUsername: string }
     | null,
   errorSuscripcion: null as MetaApiError | null,
+  errorLectura: null as MetaApiError | null,
 };
 vi.mock('@/lib/instagram/meta-api', async (importar) => {
   const real = await importar<typeof import('@/lib/instagram/meta-api')>();
   return {
     ...real,
-    getPageInstagramAccount: vi.fn(async () => meta.cuenta),
+    getPageInstagramAccount: vi.fn(async () => {
+      if (meta.errorLectura) throw meta.errorLectura;
+      return meta.cuenta;
+    }),
     getPageAccessToken: vi.fn(async () => 'page-tok'),
     subscribePageToApp: vi.fn(async () => {
       if (meta.errorSuscripcion) throw meta.errorSuscripcion;
@@ -93,6 +97,7 @@ beforeEach(() => {
   rol = 'admin';
   meta.cuenta = { igBusinessAccountId: 'ig-1', igUsername: 'baru' };
   meta.errorSuscripcion = null;
+  meta.errorLectura = null;
 });
 
 describe('POST /api/instagram/config', () => {
@@ -146,6 +151,27 @@ describe('POST /api/instagram/config', () => {
     expect(inserts).toHaveLength(0);
     expect(updates).toHaveLength(0);
     expect(filas[0]).toMatchObject({ account_id: 'acct-2', activo: true });
+  });
+
+  it('una cuenta de instagram DESCONECTADA en otra cuenta de wacrm se puede conectar aquí', async () => {
+    filas.push({ account_id: 'acct-2', ig_business_account_id: 'ig-1', activo: false });
+    const r = await post(CUERPO);
+    expect(r.status).toBe(200);
+    expect(inserts).toHaveLength(1);
+    expect(filas[0]).toMatchObject({ account_id: 'acct-2', activo: false });
+  });
+
+  it('un error de permisos al LEER la página no se atribuye a pages_manage_metadata: muestra el mensaje de Meta', async () => {
+    meta.errorLectura = new MetaApiError('(#200) Requires instagram_basic', {
+      code: 200,
+      httpStatus: 403,
+    });
+    const r = await post(CUERPO);
+    expect(r.status).toBe(422);
+    const { error } = await r.json();
+    expect(error).not.toContain('pages_manage_metadata');
+    expect(error).toContain('Requires instagram_basic');
+    expect(inserts).toHaveLength(0);
   });
 
   it('reconectar tras desconectar reusa la fila (update, no insert)', async () => {

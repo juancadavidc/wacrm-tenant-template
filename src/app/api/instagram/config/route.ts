@@ -50,8 +50,14 @@ function errorDeAuth(error: unknown) {
   return null
 }
 
-function falloDeMeta(err: MetaApiError) {
-  const falta = explicarPermisoFaltante(err)
+/**
+ * `alSuscribir`: el código de permiso solo se traduce a un permiso concreto
+ * cuando falló la suscripción de la página; en las lecturas, un #10/#200 puede
+ * ser otro permiso (p. ej. instagram_basic), así que se muestra el de Meta.
+ */
+function falloDeMeta(err: MetaApiError, alSuscribir: boolean) {
+  const identificado = explicarPermisoFaltante(err)
+  const falta = identificado === 'token' || alSuscribir ? identificado : null
   const mensaje =
     falta === 'token'
       ? t('instagramConfig.tokenInvalido')
@@ -115,15 +121,21 @@ export async function POST(request: Request) {
         .from('instagram_config')
         .select('account_id')
         .eq('ig_business_account_id', cuenta.igBusinessAccountId)
+        .eq('activo', true)
         .maybeSingle()
       if (ajena && ajena.account_id !== accountId) {
         return NextResponse.json({ error: t('instagramConfig.cuentaEnUso') }, { status: 409 })
       }
 
       pageAccessToken = await getPageAccessToken({ pageId: page_id, accessToken: access_token })
+    } catch (err) {
+      if (err instanceof MetaApiError) return falloDeMeta(err, false)
+      throw err
+    }
+    try {
       await subscribePageToApp({ pageId: page_id, pageAccessToken })
     } catch (err) {
-      if (err instanceof MetaApiError) return falloDeMeta(err)
+      if (err instanceof MetaApiError) return falloDeMeta(err, true)
       throw err
     }
 
